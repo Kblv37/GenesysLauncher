@@ -42,12 +42,13 @@ public partial class Form1 : Form
     private CancellationTokenSource? _serverPollCts;
     private bool _serverPollRunning;
 
-    public Form1()
+    public Form1(LauncherSettings? settings = null)
     {
         InitializeComponent();
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath)!;
         BuildUI();
 
-        _settings = LauncherSettingsService.Load();
+        _settings = settings ?? LauncherSettingsService.Load();
         _paths = GenesysPathResolver.Resolve(_settings.CustomGenesysFolder);
         _serverClient = new RmServerClient(_settings.ServerAddress);
         _disposeCts = new CancellationTokenSource();

@@ -6,7 +6,8 @@ obj/
 *.vs/
 .vscode/
 
-# Build results
+# Publish output
+publish/
 [Dd]ebug/
 [Rr]elease/
 x64/
@@ -31,9 +32,6 @@ _ReSharper*/
 *.log
 msbuild.binlog
 
-# Publish output
-publish/
-
 # OS files
 Thumbs.db
 ehthumbs.db
@@ -42,3 +40,12 @@ Desktop.ini
 
 # Backup files
 *.backup
+
+# Environment (actual config — keep .env.example in repo)
+.env
+
+# Genesys runtime (not distributed via GitHub)
+Genesys SIP Phone/
+
+# Local logs
+*.log
