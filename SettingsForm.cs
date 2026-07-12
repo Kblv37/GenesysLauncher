@@ -152,11 +152,8 @@ public sealed class SettingsForm : Form
             return;
         }
 
-        Result = new LauncherSettings
-        {
-            ServerAddress = server,
-            CustomGenesysFolder = string.IsNullOrWhiteSpace(folder) ? null : folder
-        };
+        Result.ServerAddress = server;
+        Result.CustomGenesysFolder = string.IsNullOrWhiteSpace(folder) ? null : folder;
 
         LauncherSettingsService.Save(Result);
         DialogResult = DialogResult.OK;
