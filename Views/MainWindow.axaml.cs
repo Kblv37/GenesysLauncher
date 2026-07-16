@@ -4,6 +4,8 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using GenesysLauncher.Avalonia.Models;
 using GenesysLauncher.Avalonia.Services;
 
 namespace GenesysLauncher.Avalonia.Views;
@@ -11,6 +13,7 @@ namespace GenesysLauncher.Avalonia.Views;
 public partial class MainWindow : Window
 {
     private readonly LauncherService _service;
+    private ScrollViewer? _logScrollViewer;
 
     public MainWindow()
     {
@@ -34,7 +37,7 @@ public partial class MainWindow : Window
         SettingsButton.Click += OnSettingsClick;
         OperatorNameBox.LostFocus += OnOperatorNameLostFocus;
 
-        ComputerNameValue.Text = $"Computer: {_service.Session.ComputerName}";
+        ComputerNameValue.Text = $"Компьютер: {_service.Session.ComputerName}";
 
         UpdateUI();
         _service.Initialize();
@@ -44,11 +47,28 @@ public partial class MainWindow : Window
     {
         Dispatcher.UIThread.Post(() =>
         {
-            LogBox.Items.Add(message);
+            var entry = LogEntry.Parse(message);
+            bool shouldScroll = IsScrolledToBottom();
+
+            LogBox.Items.Add(entry);
             if (LogBox.Items.Count > 500)
                 LogBox.Items.RemoveAt(0);
-            LogBox.ScrollIntoView(LogBox.Items.Count - 1);
+
+            if (shouldScroll)
+                LogBox.ScrollIntoView(LogBox.Items.Count - 1);
         });
+    }
+
+    private bool IsScrolledToBottom()
+    {
+        if (_logScrollViewer == null)
+            _logScrollViewer = LogBox.FindDescendantOfType<ScrollViewer>();
+
+        if (_logScrollViewer == null) return true;
+
+        const double tolerance = 20;
+        return _logScrollViewer.Offset.Y + _logScrollViewer.Viewport.Height >=
+               _logScrollViewer.Extent.Height - tolerance;
     }
 
     private void OnStatusChanged()
@@ -66,7 +86,7 @@ public partial class MainWindow : Window
                 Width = 400,
                 Height = 200,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Background = new SolidColorBrush(Color.Parse("#1E1E2E")),
+                Background = new SolidColorBrush(Color.Parse("#F8F9FA")),
                 Content = new StackPanel
                 {
                     Margin = new Thickness(20),
@@ -77,7 +97,7 @@ public partial class MainWindow : Window
                         {
                             Text = message,
                             TextWrapping = TextWrapping.Wrap,
-                            Foreground = new SolidColorBrush(Color.Parse("#CDD6F4")),
+                            Foreground = new SolidColorBrush(Color.Parse("#1A1D23")),
                             FontSize = 13
                         },
                         new Button
@@ -109,7 +129,7 @@ public partial class MainWindow : Window
                 Width = 400,
                 Height = 200,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Background = new SolidColorBrush(Color.Parse("#1E1E2E")),
+                Background = new SolidColorBrush(Color.Parse("#F8F9FA")),
                 Content = new StackPanel
                 {
                     Margin = new Thickness(20),
@@ -120,7 +140,7 @@ public partial class MainWindow : Window
                         {
                             Text = message,
                             TextWrapping = TextWrapping.Wrap,
-                            Foreground = new SolidColorBrush(Color.Parse("#CDD6F4")),
+                            Foreground = new SolidColorBrush(Color.Parse("#1A1D23")),
                             FontSize = 13
                         },
                         new Button
@@ -151,51 +171,51 @@ public partial class MainWindow : Window
         switch (session.ServerStatusText)
         {
             case "ONLINE":
-                ServerValue.Foreground = new SolidColorBrush(Color.Parse("#A6E3A1"));
-                ServerDot.Background = new SolidColorBrush(Color.Parse("#A6E3A1"));
+                ServerValue.Foreground = new SolidColorBrush(Color.Parse("#16A34A"));
+                ServerDot.Background = new SolidColorBrush(Color.Parse("#16A34A"));
                 break;
             case "OFFLINE":
-                ServerValue.Foreground = new SolidColorBrush(Color.Parse("#F9E2AF"));
-                ServerDot.Background = new SolidColorBrush(Color.Parse("#F9E2AF"));
+                ServerValue.Foreground = new SolidColorBrush(Color.Parse("#D97706"));
+                ServerDot.Background = new SolidColorBrush(Color.Parse("#D97706"));
                 break;
             default:
-                ServerValue.Foreground = new SolidColorBrush(Color.Parse("#F9E2AF"));
-                ServerDot.Background = new SolidColorBrush(Color.Parse("#F9E2AF"));
+                ServerValue.Foreground = new SolidColorBrush(Color.Parse("#D97706"));
+                ServerDot.Background = new SolidColorBrush(Color.Parse("#D97706"));
                 break;
         }
 
         AssignedRmValue.Text = session.AssignedRm ?? "--";
         AssignedRmValue.Foreground = session.AssignedRm != null
-            ? new SolidColorBrush(Color.Parse("#89B4FA"))
-            : new SolidColorBrush(Color.Parse("#6C7086"));
+            ? new SolidColorBrush(Color.Parse("#2563EB"))
+            : new SolidColorBrush(Color.Parse("#6B7280"));
 
         CurrentRmValue.Text = session.CurrentRm ?? "--";
         CurrentRmValue.Foreground = session.CurrentRm != null
-            ? new SolidColorBrush(Color.Parse("#CDD6F4"))
-            : new SolidColorBrush(Color.Parse("#6C7086"));
+            ? new SolidColorBrush(Color.Parse("#1A1D23"))
+            : new SolidColorBrush(Color.Parse("#6B7280"));
 
         if (session.GenesysIsRunning)
         {
-            GenesysValue.Text = "RUNNING";
-            GenesysValue.Foreground = new SolidColorBrush(Color.Parse("#89B4FA"));
-            GenesysDot.Background = new SolidColorBrush(Color.Parse("#89B4FA"));
+            GenesysValue.Text = "РАБОТАЕТ";
+            GenesysValue.Foreground = new SolidColorBrush(Color.Parse("#2563EB"));
+            GenesysDot.Background = new SolidColorBrush(Color.Parse("#2563EB"));
             LaunchButton.IsEnabled = false;
-            LaunchButton.Content = "Genesys is running";
+            LaunchButton.Content = "Genesys запущен";
             StopButton.IsEnabled = true;
             RestartButton.IsEnabled = !_service.IsOperating;
         }
         else
         {
             bool canLaunch = paths.IsValid;
-            GenesysValue.Text = "NOT RUNNING";
+            GenesysValue.Text = "НЕ ЗАПУЩЕН";
             GenesysValue.Foreground = paths.IsValid
-                ? new SolidColorBrush(Color.Parse("#A6E3A1"))
-                : new SolidColorBrush(Color.Parse("#F38BA8"));
+                ? new SolidColorBrush(Color.Parse("#16A34A"))
+                : new SolidColorBrush(Color.Parse("#DC2626"));
             GenesysDot.Background = paths.IsValid
-                ? new SolidColorBrush(Color.Parse("#A6E3A1"))
-                : new SolidColorBrush(Color.Parse("#F38BA8"));
+                ? new SolidColorBrush(Color.Parse("#16A34A"))
+                : new SolidColorBrush(Color.Parse("#DC2626"));
             LaunchButton.IsEnabled = canLaunch && !_service.IsOperating;
-            LaunchButton.Content = _service.IsOperating ? "Preparing..." : "Launch Genesys";
+            LaunchButton.Content = _service.IsOperating ? "Подготовка..." : "Запустить Genesys";
             StopButton.IsEnabled = false;
             RestartButton.IsEnabled = false;
         }
@@ -203,18 +223,18 @@ public partial class MainWindow : Window
         if (paths.IsValid)
         {
             PathValue.Text = paths.ExecutablePath;
-            PathValue.Foreground = new SolidColorBrush(Color.Parse("#CDD6F4"));
+            PathValue.Foreground = new SolidColorBrush(Color.Parse("#1A1D23"));
         }
         else
         {
-            PathValue.Text = "Not found";
-            PathValue.Foreground = new SolidColorBrush(Color.Parse("#F38BA8"));
+            PathValue.Text = "Не найден";
+            PathValue.Foreground = new SolidColorBrush(Color.Parse("#DC2626"));
         }
 
         OperatorNameBox.Text = _service.GetUserFullName();
         OperatorInfoValue.Text = string.IsNullOrEmpty(_service.GetUserFullName())
             ? ""
-            : $"Operator: {_service.GetUserFullName()}";
+            : $"Оператор: {_service.GetUserFullName()}";
     }
 
     private async void OnLaunchClick(object? sender, RoutedEventArgs e)
@@ -249,86 +269,12 @@ public partial class MainWindow : Window
         _service.SetUserFullName(OperatorNameBox.Text?.Trim() ?? "");
         OperatorInfoValue.Text = string.IsNullOrEmpty(OperatorNameBox.Text?.Trim())
             ? ""
-            : $"Operator: {OperatorNameBox.Text?.Trim()}";
+            : $"Оператор: {OperatorNameBox.Text?.Trim()}";
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (_service.Session.GenesysIsRunning)
-        {
-            e.Cancel = true;
-            _ = ShowCloseConfirmation();
-            return;
-        }
-
-        _service.Cleanup();
-        base.OnClosing(e);
-    }
-
-    private async System.Threading.Tasks.Task ShowCloseConfirmation()
-    {
-        bool confirmed = false;
-
-        var dialog = new Window
-        {
-            Title = "Confirm",
-            Width = 420,
-            Height = 200,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = new SolidColorBrush(Color.Parse("#1E1E2E")),
-            Content = new StackPanel
-            {
-                Margin = new Thickness(20),
-                Spacing = 16,
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = "Genesys is still running.\n\nIf you close the Launcher, RM tracking and heartbeat will stop.\n\nClose Launcher?",
-                        TextWrapping = TextWrapping.Wrap,
-                        Foreground = new SolidColorBrush(Color.Parse("#CDD6F4")),
-                        FontSize = 13
-                    },
-                    new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        Spacing = 8,
-                        Children =
-                        {
-                            new Button
-                            {
-                                Content = "Yes",
-                                Classes = { "danger" },
-                                Width = 80,
-                                Height = 32
-                            },
-                            new Button
-                            {
-                                Content = "No",
-                                Classes = { "accent" },
-                                Width = 80,
-                                Height = 32
-                            }
-                        }
-                    }
-                }
-            }
-        };
-
-        var buttons = (StackPanel)((StackPanel)dialog.Content!).Children[1];
-        var yesButton = (Button)buttons.Children[0];
-        var noButton = (Button)buttons.Children[1];
-
-        yesButton.Click += (_, _) => { confirmed = true; dialog.Close(); };
-        noButton.Click += (_, _) => { confirmed = false; dialog.Close(); };
-
-        await dialog.ShowDialog(this);
-
-        if (confirmed)
-        {
-            _service.Cleanup();
-            Close();
-        }
+        e.Cancel = true;
+        Hide();
     }
 }

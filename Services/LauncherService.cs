@@ -46,7 +46,7 @@ public sealed class LauncherService : IDisposable
         _refreshTimer.Tick += RefreshTimer_Tick;
         _refreshTimer.Start();
 
-        Log("Genesys Launcher started.");
+        Log("Genesys Launcher запущен.");
         _ = InitAsync();
     }
 
@@ -70,7 +70,7 @@ public sealed class LauncherService : IDisposable
 
     public async Task RefreshServerStatusAsync()
     {
-        Log("Checking server...");
+        Log("Проверка сервера...");
 
         try
         {
@@ -81,14 +81,14 @@ public sealed class LauncherService : IDisposable
             {
                 _session.ServerAvailable = true;
                 _session.ServerStatusText = "ONLINE";
-                Log("Server is available.");
+                Log("Сервер доступен.");
 
                 var status = await _serverClient.GetStatusAsync(ct);
                 if (status != null)
                 {
                     _session.FreeRmCount = status.Statistics?.Free ?? 0;
                     _session.TotalRmCount = status.Statistics?.Total ?? 0;
-                    Log($"RM on server: total {_session.TotalRmCount}, free {_session.FreeRmCount}.");
+                    Log($"RM на сервере: всего {_session.TotalRmCount}, свободно {_session.FreeRmCount}.");
                 }
 
                 if (_session.GenesysIsRunning)
@@ -101,7 +101,7 @@ public sealed class LauncherService : IDisposable
             {
                 _session.ServerAvailable = false;
                 _session.ServerStatusText = "OFFLINE";
-                Log("Server is unavailable.");
+                Log("Сервер недоступен.");
 
                 if (_session.GenesysIsRunning)
                     StartServerPolling();
@@ -132,25 +132,25 @@ public sealed class LauncherService : IDisposable
         {
             _session.ServerAvailable = true;
             _session.ServerStatusText = "ONLINE";
-            Log("Server is available.");
+            Log("Сервер доступен.");
 
             var status = await _serverClient.GetStatusAsync(_disposeCts.Token);
             if (status != null)
             {
                 _session.TotalRmCount = status.Statistics?.Total ?? 0;
                 _session.FreeRmCount = status.Statistics?.Free ?? 0;
-                Log($"RM on server: total {_session.TotalRmCount}, free {_session.FreeRmCount}.");
+                Log($"RM на сервере: всего {_session.TotalRmCount}, свободно {_session.FreeRmCount}.");
 
                 var freeRm = RmServerClient.FindFreeRm(status);
                 if (freeRm != null)
-                    Log($"Available RM: {freeRm.Number}.");
+                    Log($"Доступный RM: {freeRm.Number}.");
             }
         }
         else
         {
             _session.ServerAvailable = false;
             _session.ServerStatusText = "OFFLINE";
-            Log("Server is unavailable.");
+            Log("Сервер недоступен.");
         }
 
         ReadCurrentRmFromXml();
@@ -158,7 +158,7 @@ public sealed class LauncherService : IDisposable
         if (GenesysProcessService.IsRunning())
         {
             _session.GenesysIsRunning = true;
-            Log("Genesys is already running.");
+            Log("Genesys уже запущен.");
             StartXmlWatcher();
             AttachProcessMonitorExisting();
 
@@ -212,13 +212,13 @@ public sealed class LauncherService : IDisposable
     {
         if (!_paths.IsValid)
         {
-            Log("Genesys not found. Launch impossible.");
+            Log("Genesys не найден. Запуск невозможен.");
             return;
         }
 
         if (GenesysProcessService.IsRunning())
         {
-            Log("Genesys already running (process detected).");
+            Log("Genesys уже запущен (процесс обнаружен).");
             _session.GenesysIsRunning = true;
             StartXmlWatcher();
             StatusChanged?.Invoke();
@@ -230,7 +230,7 @@ public sealed class LauncherService : IDisposable
         bool serverClaimed = false;
 
         bool serverAvailable = false;
-        Log("Checking server...");
+        Log("Проверка сервера...");
         try
         {
             var ct = _disposeCts?.Token ?? CancellationToken.None;
@@ -250,7 +250,7 @@ public sealed class LauncherService : IDisposable
 
             if (!string.IsNullOrEmpty(lastRm) && !_session.RmDisabled)
             {
-                Log($"Attempting to reclaim RM {lastRm}...");
+                Log($"Попытка вернуть RM {lastRm}...");
                 try
                 {
                     var ct = _disposeCts?.Token ?? CancellationToken.None;
@@ -261,27 +261,27 @@ public sealed class LauncherService : IDisposable
                     {
                         rmToUse = reclaimResult.AssignedRm;
                         serverClaimed = true;
-                        Log($"Reclaim: RM {rmToUse} returned.");
+                        Log($"Reclaim: RM {rmToUse} возвращён.");
                     }
                     else
                     {
-                        string reason = reclaimResult?.Message ?? "API not implemented";
-                        Log($"Reclaim: previous RM unavailable ({reason}).");
+                        string reason = reclaimResult?.Message ?? "API не реализован";
+                        Log($"Reclaim: предыдущий RM недоступен ({reason}).");
                     }
                 }
                 catch
                 {
-                    Log("Reclaim: request error. Proceeding with allocate.");
+                    Log("Reclaim: ошибка запроса. Выполняется allocate.");
                 }
             }
             else if (_session.RmDisabled)
             {
-                Log("Current RM is disabled. New RM required.");
+                Log("Текущий RM отключён. Требуется новый RM.");
             }
 
             if (rmToUse == null)
             {
-                Log("Requesting allocate...");
+                Log("Запрос allocate...");
                 try
                 {
                     var ct = _disposeCts?.Token ?? CancellationToken.None;
@@ -292,16 +292,16 @@ public sealed class LauncherService : IDisposable
                     {
                         rmToUse = allocateResult.AssignedRm;
                         serverClaimed = true;
-                        Log($"Allocate: RM {rmToUse} assigned.");
+                        Log($"Allocate: назначен RM {rmToUse}.");
                     }
                     else
                     {
-                        Log("Allocate: API returned no result.");
+                        Log("Allocate: API не вернул результат.");
                     }
                 }
                 catch
                 {
-                    Log("Allocate: server does not support allocate.");
+                    Log("Allocate: сервер не поддерживает allocate.");
                 }
             }
 
@@ -316,26 +316,26 @@ public sealed class LauncherService : IDisposable
 
         if (_session.ServerAvailable && rmToUse == null)
         {
-            Log("Server available but RM not obtained.");
-            ShowWarning?.Invoke("RM not obtained",
-                "Server is available but failed to obtain RM.\nContact administrator.");
+            Log("Сервер доступен, но RM не получен.");
+            ShowWarning?.Invoke("RM не получен",
+                "Сервер доступен, но не удалось получить RM.\nОбратитесь к администратору.");
             return;
         }
 
         if (!_session.ServerAvailable)
-            Log("RM server unavailable. Genesys will start with current XML RM.");
+            Log("Сервер RM недоступен. Genesys запустится с текущим RM из XML.");
 
         if (rmToUse != null)
         {
-            Log($"Writing RM {rmToUse} to config...");
+            Log($"Запись RM {rmToUse} в конфиг...");
             if (_paths.ConfigExists)
             {
                 string? writeError;
                 bool written = GenesysConfigService.WriteRm(_paths.ConfigPath, rmToUse, out writeError);
                 if (!written)
                 {
-                    Log($"Error writing RM to XML: {writeError}");
-                    ShowError?.Invoke("Error", $"Failed to write RM to config:\n{writeError}");
+                    Log($"Ошибка записи RM в XML: {writeError}");
+                    ShowError?.Invoke("Ошибка", $"Не удалось записать RM в конфиг:\n{writeError}");
                     return;
                 }
 
@@ -343,11 +343,11 @@ public sealed class LauncherService : IDisposable
                 string? verifyRm = GenesysConfigService.ReadRm(_paths.ConfigPath, out verifyError);
                 if (verifyRm != rmToUse)
                 {
-                    Log($"Verification failed: expected {rmToUse}, got {verifyRm ?? "(empty)"}.");
+                    Log($"Проверка не пройдена: ожидался {rmToUse}, получен {verifyRm ?? "(пусто)"}.");
                     return;
                 }
 
-                Log($"RM {rmToUse} written and verified.");
+                Log($"RM {rmToUse} записан и проверен.");
                 _session.AssignedRm = rmToUse;
 
                 if (serverClaimed)
@@ -360,13 +360,13 @@ public sealed class LauncherService : IDisposable
         string? currentRm = _session.CurrentRm;
         if (string.IsNullOrEmpty(currentRm) && rmToUse == null)
         {
-            Log("RM not set and server unavailable. Launch impossible.");
-            ShowError?.Invoke("Error",
-                "RM not set in config and server unavailable.\nSet RM manually or configure server.");
+            Log("RM не задан и сервер недоступен. Запуск невозможен.");
+            ShowError?.Invoke("Ошибка",
+                "RM не задан в конфиге и сервер недоступен.\nЗадайте RM вручную или настройте сервер.");
             return;
         }
 
-        Log("Starting Genesys...");
+        Log("Запуск Genesys...");
         string? startError;
         var process = GenesysProcessService.Start(_paths.ExecutablePath, out startError);
 
@@ -378,7 +378,7 @@ public sealed class LauncherService : IDisposable
             _session.RmDisabled = false;
             if (serverClaimed)
                 _session.HasServerAssignment = true;
-            Log($"Genesys started (PID: {process.Id}). RM: {currentRm ?? rmToUse ?? "(current)"}.");
+            Log($"Genesys запущен (PID: {process.Id}). RM: {currentRm ?? rmToUse ?? "(текущий)"}.");
             StartXmlWatcher();
             AttachProcessMonitor(process);
             StartHeartbeat();
@@ -399,13 +399,13 @@ public sealed class LauncherService : IDisposable
         }
         else
         {
-            Log($"Start error: {startError}");
+            Log($"Ошибка запуска: {startError}");
             if (serverClaimed)
             {
-                Log("Genesys not started - attempting to release server assignment...");
+                Log("Genesys не запущен — попытка освободить назначение на сервере...");
                 await ReleaseRmAsync(rmToUse!);
             }
-            ShowError?.Invoke("Error", startError ?? "Failed to start Genesys.");
+            ShowError?.Invoke("Ошибка", startError ?? "Не удалось запустить Genesys.");
         }
     }
 
@@ -417,17 +417,17 @@ public sealed class LauncherService : IDisposable
     {
         if (!GenesysProcessService.IsRunning())
         {
-            Log("Genesys is not running.");
+            Log("Genesys не запущен.");
             return;
         }
 
-        Log("Stopping Genesys...");
+        Log("Остановка Genesys...");
         bool killed = GenesysProcessService.Stop();
 
         if (killed)
-            Log("Genesys stopped.");
+            Log("Genesys остановлен.");
         else
-            Log("Failed to stop Genesys.");
+            Log("Не удалось остановить Genesys.");
 
         HandleGenesysExited();
     }
@@ -439,7 +439,7 @@ public sealed class LauncherService : IDisposable
 
         if (!GenesysProcessService.IsRunning())
         {
-            Log("Genesys is not running. Performing normal launch...");
+            Log("Genesys не запущен. Выполняется обычный запуск...");
             await LaunchAsync();
             return;
         }
@@ -449,7 +449,7 @@ public sealed class LauncherService : IDisposable
 
         try
         {
-            Log("Restarting Genesys...");
+            Log("Перезапуск Genesys...");
 
             StopHeartbeat();
             StopXmlWatcher();
@@ -458,11 +458,11 @@ public sealed class LauncherService : IDisposable
             ReadCurrentRmFromXml();
             string? actualRm = _session.CurrentRm;
 
-            Log("Stopping Genesys...");
+            Log("Остановка Genesys...");
             bool killed = GenesysProcessService.Stop();
             if (!killed)
             {
-                Log("Failed to stop Genesys. Restart cancelled.");
+                Log("Не удалось остановить Genesys. Перезапуск отменён.");
                 return;
             }
 
@@ -474,7 +474,7 @@ public sealed class LauncherService : IDisposable
 
             if (GenesysProcessService.IsRunning())
             {
-                Log("Genesys did not exit in time. Restart cancelled.");
+                Log("Genesys не завершился вовремя. Перезапуск отменён.");
                 return;
             }
 
@@ -488,12 +488,12 @@ public sealed class LauncherService : IDisposable
             {
                 if (!_session.RmDisabled)
                 {
-                    Log($"Sending RM {actualRm} to PENDING (restart)...");
+                    Log($"Отправка RM {actualRm} в PENDING (перезапуск)...");
                     await PendingRmAsync(actualRm, "restart");
                 }
                 else
                 {
-                    Log($"RM {actualRm} is disabled. PENDING not sent.");
+                    Log($"RM {actualRm} отключён. PENDING не отправляется.");
                 }
             }
 
@@ -511,7 +511,7 @@ public sealed class LauncherService : IDisposable
 
                 if (!string.IsNullOrEmpty(pendingRm) && !_session.RmDisabled)
                 {
-                    Log($"Found PENDING RM {pendingRm} for {_session.ComputerName}. Attempting reclaim...");
+                    Log($"Найден PENDING RM {pendingRm} для {_session.ComputerName}. Попытка reclaim...");
                     try
                     {
                         var ct = _disposeCts?.Token ?? CancellationToken.None;
@@ -522,31 +522,31 @@ public sealed class LauncherService : IDisposable
                         {
                             rmToUse = reclaimResult.AssignedRm;
                             serverClaimed = true;
-                            Log($"Reclaim: RM {rmToUse} returned.");
+                            Log($"Reclaim: RM {rmToUse} возвращён.");
                         }
                         else
                         {
-                            string reason = reclaimResult?.Message ?? "API not implemented";
-                            Log($"Reclaim: PENDING RM unavailable ({reason}).");
+                            string reason = reclaimResult?.Message ?? "API не реализован";
+                            Log($"Reclaim: PENDING RM недоступен ({reason}).");
                         }
                     }
                     catch
                     {
-                        Log("Reclaim: request error.");
+                        Log("Reclaim: ошибка запроса.");
                     }
                 }
                 else if (_session.RmDisabled)
                 {
-                    Log("RM is disabled. New RM required.");
+                    Log("RM отключён. Требуется новый RM.");
                 }
                 else
                 {
-                    Log("PENDING RM for this computer not found.");
+                    Log("PENDING RM для данного компьютера не найден.");
                 }
 
                 if (rmToUse == null)
                 {
-                    Log("Requesting allocate...");
+                    Log("Запрос allocate...");
                     try
                     {
                         var ct = _disposeCts?.Token ?? CancellationToken.None;
@@ -557,16 +557,16 @@ public sealed class LauncherService : IDisposable
                         {
                             rmToUse = allocateResult.AssignedRm;
                             serverClaimed = true;
-                            Log($"Allocate: RM {rmToUse} assigned.");
+                            Log($"Allocate: назначен RM {rmToUse}.");
                         }
                         else
                         {
-                            Log("Allocate: API returned no result.");
+                            Log("Allocate: API не вернул результат.");
                         }
                     }
                     catch
                     {
-                        Log("Allocate: server does not support allocate.");
+                        Log("Allocate: сервер не поддерживает allocate.");
                     }
                 }
 
@@ -576,26 +576,26 @@ public sealed class LauncherService : IDisposable
 
             if (_session.ServerAvailable && rmToUse == null)
             {
-                Log("Server available but RM not obtained.");
-                ShowWarning?.Invoke("RM not obtained",
-                    "Server is available but failed to obtain RM.\nContact administrator.");
+                Log("Сервер доступен, но RM не получен.");
+                ShowWarning?.Invoke("RM не получен",
+                    "Сервер доступен, но не удалось получить RM.\nОбратитесь к администратору.");
                 return;
             }
 
             if (!_session.ServerAvailable)
-                Log("RM server unavailable. Genesys will start with current XML RM.");
+                Log("Сервер RM недоступен. Genesys запустится с текущим RM из XML.");
 
             if (rmToUse != null)
             {
-                Log($"Writing RM {rmToUse} to config...");
+                Log($"Запись RM {rmToUse} в конфиг...");
                 if (_paths.ConfigExists)
                 {
                     string? writeError;
                     bool written = GenesysConfigService.WriteRm(_paths.ConfigPath, rmToUse, out writeError);
                     if (!written)
                     {
-                        Log($"Error writing RM to XML: {writeError}");
-                        ShowError?.Invoke("Error", $"Failed to write RM to config:\n{writeError}");
+                        Log($"Ошибка записи RM в XML: {writeError}");
+                        ShowError?.Invoke("Ошибка", $"Не удалось записать RM в конфиг:\n{writeError}");
                         return;
                     }
 
@@ -603,11 +603,11 @@ public sealed class LauncherService : IDisposable
                     string? verifyRm = GenesysConfigService.ReadRm(_paths.ConfigPath, out verifyError);
                     if (verifyRm != rmToUse)
                     {
-                        Log($"Verification failed: expected {rmToUse}, got {verifyRm ?? "(empty)"}.");
+                        Log($"Проверка не пройдена: ожидался {rmToUse}, получен {verifyRm ?? "(пусто)"}.");
                         return;
                     }
 
-                    Log($"RM {rmToUse} written and verified.");
+                    Log($"RM {rmToUse} записан и проверен.");
                     _session.AssignedRm = rmToUse;
 
                     if (serverClaimed)
@@ -617,7 +617,7 @@ public sealed class LauncherService : IDisposable
 
             ReadCurrentRmFromXml();
 
-            Log("Starting Genesys...");
+            Log("Запуск Genesys...");
             string? startError;
             var process = GenesysProcessService.Start(_paths.ExecutablePath, out startError);
 
@@ -629,7 +629,7 @@ public sealed class LauncherService : IDisposable
                 _session.RmDisabled = false;
                 if (serverClaimed)
                     _session.HasServerAssignment = true;
-                Log($"Genesys restarted (PID: {process.Id}). RM: {_session.CurrentRm ?? rmToUse ?? "(current)"}.");
+                Log($"Genesys перезапущен (PID: {process.Id}). RM: {_session.CurrentRm ?? rmToUse ?? "(текущий)"}.");
                 StartXmlWatcher();
                 AttachProcessMonitor(process);
                 StartHeartbeat();
@@ -650,13 +650,13 @@ public sealed class LauncherService : IDisposable
             }
             else
             {
-                Log($"Start error: {startError}");
+                Log($"Ошибка запуска: {startError}");
                 if (serverClaimed)
                 {
-                    Log("Genesys not started - attempting to release server assignment...");
+                    Log("Genesys не запущен — попытка освободить назначение на сервере...");
                     await ReleaseRmAsync(rmToUse!);
                 }
-                ShowError?.Invoke("Error", startError ?? "Failed to start Genesys.");
+                ShowError?.Invoke("Ошибка", startError ?? "Не удалось запустить Genesys.");
             }
         }
         finally
@@ -680,7 +680,7 @@ public sealed class LauncherService : IDisposable
         _heartbeatTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _heartbeatTimer.Tick += HeartbeatTimer_Tick;
         _heartbeatTimer.Start();
-        Log("Heartbeat started (30 sec).");
+        Log("Heartbeat запущен (30 сек).");
     }
 
     private void StopHeartbeat()
@@ -717,7 +717,7 @@ public sealed class LauncherService : IDisposable
                 _session.ServerAvailable = false;
                 _session.ServerStatusText = "OFFLINE";
                 StopHeartbeat();
-                Log("Server unavailable. Switching to monitoring mode...");
+                Log("Сервер недоступен. Переход в режим мониторинга...");
                 StartServerPolling();
                 StatusChanged?.Invoke();
                 return;
@@ -726,12 +726,12 @@ public sealed class LauncherService : IDisposable
             if (response.DisablePending && !_session.RmDisabled)
             {
                 _session.RmDisabled = true;
-                Log($"Heartbeat: RM {_session.AssignedRm} disabled by administrator.");
+                Log($"Heartbeat: RM {_session.AssignedRm} отключён администратором.");
             }
             else if (!response.DisablePending && _session.RmDisabled)
             {
                 _session.RmDisabled = false;
-                Log($"Heartbeat: RM {_session.AssignedRm} enabled again.");
+                Log($"Heartbeat: RM {_session.AssignedRm} снова включён.");
             }
         }
         catch
@@ -739,7 +739,7 @@ public sealed class LauncherService : IDisposable
             _session.ServerAvailable = false;
             _session.ServerStatusText = "OFFLINE";
             StopHeartbeat();
-            Log("Server unavailable. Switching to monitoring mode...");
+            Log("Сервер недоступен. Переход в режим мониторинга...");
             StartServerPolling();
             StatusChanged?.Invoke();
         }
@@ -819,7 +819,7 @@ public sealed class LauncherService : IDisposable
 
             if (string.IsNullOrEmpty(currentRm))
             {
-                Log("Server recovered but RM not set in config.");
+                Log("Сервер восстановлен, но RM не задан в конфиге.");
                 StatusChanged?.Invoke();
                 return;
             }
@@ -837,13 +837,13 @@ public sealed class LauncherService : IDisposable
 
             if (!rmExistsForUs)
             {
-                Log($"RM {currentRm} not found on server. Registering...");
+                Log($"RM {currentRm} не найден на сервере. Регистрация...");
                 bool registered = await _serverClient.ManualChangeAsync(
                     _session.ComputerName, _settings.UserFullName, "", currentRm, ct);
 
                 if (!registered)
                 {
-                    Log("Failed to register RM on server. Genesys running locally.");
+                    Log("Не удалось зарегистрировать RM на сервере. Genesys работает локально.");
                     _session.HasServerAssignment = false;
                     StatusChanged?.Invoke();
                     return;
@@ -858,11 +858,11 @@ public sealed class LauncherService : IDisposable
             StartHeartbeat();
 
             StatusChanged?.Invoke();
-            Log($"Server connection restored. RM synchronized: {currentRm}.");
+            Log($"Соединение с сервером восстановлено. RM синхронизирован: {currentRm}.");
         }
         catch (Exception ex)
         {
-            Log($"Server sync error: {ex.Message}");
+            Log($"Ошибка синхронизации с сервером: {ex.Message}");
             _session.ServerAvailable = false;
             _session.ServerStatusText = "OFFLINE";
             StatusChanged?.Invoke();
@@ -909,7 +909,7 @@ public sealed class LauncherService : IDisposable
 
             foreach (var old in oldRms)
             {
-                Log($"Releasing old RM {old.Number} ({old.Status})...");
+                Log($"Освобождение старого RM {old.Number} ({old.Status})...");
                 await ReleaseRmAsync(old.Number!);
             }
         }
@@ -930,16 +930,16 @@ public sealed class LauncherService : IDisposable
             bool ok = await _serverClient.ReleaseAsync(_session.ComputerName, _settings.UserFullName, rm, ct);
             if (ok)
             {
-                Log($"Release: RM {rm} released.");
+                Log($"Release: RM {rm} освобождён.");
                 return true;
             }
 
-            Log($"Release: API not implemented or error (RM {rm}).");
+            Log($"Release: API не реализован или ошибка (RM {rm}).");
             return false;
         }
         catch
         {
-            Log($"Release: request error (RM {rm}).");
+            Log($"Release: ошибка запроса (RM {rm}).");
             return false;
         }
     }
@@ -953,16 +953,16 @@ public sealed class LauncherService : IDisposable
                 _session.ComputerName, _settings.UserFullName, rm, reason, ct);
             if (ok)
             {
-                Log($"Pending: RM {rm} sent to PENDING ({reason}).");
+                Log($"Pending: RM {rm} отправлен в PENDING ({reason}).");
                 return true;
             }
 
-            Log($"Pending: API not implemented or error (RM {rm}).");
+            Log($"Pending: API не реализован или ошибка (RM {rm}).");
             return false;
         }
         catch
         {
-            Log($"Pending: request error (RM {rm}).");
+            Log($"Pending: ошибка запроса (RM {rm}).");
             return false;
         }
     }
@@ -980,7 +980,7 @@ public sealed class LauncherService : IDisposable
         }
         catch
         {
-            Log("Failed to subscribe to process exit event. Monitoring via timer.");
+            Log("Не удалось подписаться на событие завершения процесса. Мониторинг через таймер.");
         }
     }
 
@@ -1015,7 +1015,7 @@ public sealed class LauncherService : IDisposable
         StopXmlWatcher();
         StopServerPolling();
 
-        Log("Genesys closed.");
+        Log("Genesys закрыт.");
 
         ReadCurrentRmFromXml();
         string? actualRm = _session.CurrentRm;
@@ -1028,7 +1028,7 @@ public sealed class LauncherService : IDisposable
             }
             else
             {
-                Log($"RM {actualRm} is disabled. PENDING not sent.");
+                Log($"RM {actualRm} отключён. PENDING не отправляется.");
             }
         }
 
@@ -1066,11 +1066,11 @@ public sealed class LauncherService : IDisposable
             string? error;
             _lastKnownRm = GenesysConfigService.ReadRm(_paths.ConfigPath, out error);
 
-            Log("XML watcher started.");
+            Log("XML watcher запущен.");
         }
         catch (Exception ex)
         {
-            Log($"Failed to start XML watcher: {ex.Message}");
+            Log($"Не удалось запустить XML watcher: {ex.Message}");
         }
     }
 
@@ -1116,7 +1116,7 @@ public sealed class LauncherService : IDisposable
 
         if (newRm != null)
         {
-            Log($"RM changed manually: {oldRm} -> {newRm}");
+            Log($"RM изменён вручную: {oldRm} -> {newRm}");
 
             if (_session.ServerAvailable && _session.HasServerAssignment)
             {
@@ -1127,7 +1127,7 @@ public sealed class LauncherService : IDisposable
                         _session.ComputerName, _settings.UserFullName, oldRm, newRm, ct);
                     if (ok)
                     {
-                        Log("Server notified of RM change. Old RM -> PENDING.");
+                        Log("Сервер уведомлён об изменении RM. Старый RM -> PENDING.");
                         _session.CurrentRm = newRm;
                         _session.AssignedRm = newRm;
                         SaveLastAssignedRm(newRm);
@@ -1135,12 +1135,12 @@ public sealed class LauncherService : IDisposable
                     }
                     else
                     {
-                        Log("Server notification: API manual/change not implemented.");
+                        Log("Уведомление сервера: API manual/change не реализован.");
                     }
                 }
                 catch
                 {
-                    Log("Server notification: request error.");
+                    Log("Уведомление сервера: ошибка запроса.");
                 }
             }
             else if (_session.ServerAvailable && !string.IsNullOrEmpty(newRm))

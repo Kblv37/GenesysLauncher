@@ -1,42 +1,42 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="GenesysLauncher.Avalonia.Views.SettingsWindow"
-        Title="Settings"
+        Title="Настройки"
         Width="480" Height="280"
         WindowStartupLocation="CenterOwner"
-        Background="#1E1E2E"
+        Background="#F8F9FA"
         CanResize="False">
 
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="24">
 
         <!-- Title -->
-        <TextBlock Grid.Row="0" Text="Settings" FontSize="18" FontWeight="Bold"
-                   Foreground="#CDD6F4" Margin="0,0,0,16"/>
+        <TextBlock Grid.Row="0" Text="Настройки" FontSize="18" FontWeight="Bold"
+                   Foreground="#1A1D23" Margin="0,0,0,16"/>
 
         <!-- Server Address -->
         <StackPanel Grid.Row="1" Margin="0,0,0,12">
-            <TextBlock Text="Server address" FontSize="12" Foreground="#6C7086" Margin="0,0,0,6"/>
+            <TextBlock Text="Адрес сервера" FontSize="12" Foreground="#6B7280" Margin="0,0,0,6"/>
             <TextBox x:Name="ServerAddressBox" FontSize="13" CornerRadius="8" Padding="10,8"
-                     Background="#313244" Foreground="#CDD6F4" BorderBrush="#45475A"/>
+                     Background="#FFFFFF" Foreground="#1A1D23" BorderBrush="#D1D5DB"/>
         </StackPanel>
 
         <!-- Custom Folder -->
         <StackPanel Grid.Row="2" Margin="0,0,0,16">
-            <TextBlock Text="Genesys folder" FontSize="12" Foreground="#6C7086" Margin="0,0,0,6"/>
+            <TextBlock Text="Папка Genesys" FontSize="12" Foreground="#6B7280" Margin="0,0,0,6"/>
             <Grid ColumnDefinitions="*,Auto">
                 <TextBox x:Name="CustomFolderBox" Grid.Column="0" FontSize="13" CornerRadius="8"
-                         Padding="10,8" Background="#313244" Foreground="#CDD6F4"
-                         BorderBrush="#45475A" Margin="0,0,8,0"
-                         Watermark="Leave empty for default folder"/>
-                <Button x:Name="BrowseButton" Grid.Column="1" Content="Browse"
+                         Padding="10,8" Background="#FFFFFF" Foreground="#1A1D23"
+                         BorderBrush="#D1D5DB" Margin="0,0,8,0"
+                         Watermark="Оставьте пустым для папки по умолчанию"/>
+                <Button x:Name="BrowseButton" Grid.Column="1" Content="Обзор"
                         Classes="secondary" Width="80" Height="36"/>
             </Grid>
         </StackPanel>
 
         <!-- Buttons -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button x:Name="SaveButton" Content="Save" Classes="accent" Width="110" Height="36"/>
-            <Button x:Name="CancelButton" Content="Cancel" Classes="secondary" Width="110" Height="36"/>
+            <Button x:Name="SaveButton" Content="Сохранить" Classes="accent" Width="110" Height="36"/>
+            <Button x:Name="CancelButton" Content="Отмена" Classes="secondary" Width="110" Height="36"/>
         </StackPanel>
 
     </Grid>

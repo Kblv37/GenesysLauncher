@@ -29,4 +29,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\launcher.ico" />
+  </ItemGroup>
+
 </Project>

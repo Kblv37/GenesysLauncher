@@ -9,50 +9,53 @@
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
     <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#405BD8"/>
+        <Setter Property="Background" Value="#3B5BD6"/>
     </Style>
     <Style Selector="Button.accent:disabled /template/ ContentPresenter">
-        <Setter Property="Background" Value="#45475A"/>
-        <Setter Property="Foreground" Value="#6C7086"/>
+        <Setter Property="Background" Value="#E5E7EB"/>
+        <Setter Property="Foreground" Value="#9CA3AF"/>
     </Style>
 
     <!-- Secondary Button -->
     <Style Selector="Button.secondary">
-        <Setter Property="Background" Value="#313244"/>
-        <Setter Property="Foreground" Value="#CDD6F4"/>
+        <Setter Property="Background" Value="#F3F4F6"/>
+        <Setter Property="Foreground" Value="#374151"/>
         <Setter Property="FontWeight" Value="Normal"/>
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="#45475A"/>
+        <Setter Property="BorderBrush" Value="#D1D5DB"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
     <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#45475A"/>
+        <Setter Property="Background" Value="#E5E7EB"/>
     </Style>
     <Style Selector="Button.secondary:disabled /template/ ContentPresenter">
-        <Setter Property="Foreground" Value="#6C7086"/>
+        <Setter Property="Foreground" Value="#9CA3AF"/>
     </Style>
 
     <!-- Danger Button -->
     <Style Selector="Button.danger">
-        <Setter Property="Background" Value="#F38BA8"/>
-        <Setter Property="Foreground" Value="#1E1E2E"/>
+        <Setter Property="Background" Value="#DC2626"/>
+        <Setter Property="Foreground" Value="White"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
     <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#E06080"/>
+        <Setter Property="Background" Value="#B91C1C"/>
     </Style>
     <Style Selector="Button.danger:disabled /template/ ContentPresenter">
-        <Setter Property="Background" Value="#45475A"/>
-        <Setter Property="Foreground" Value="#6C7086"/>
+        <Setter Property="Background" Value="#E5E7EB"/>
+        <Setter Property="Foreground" Value="#9CA3AF"/>
     </Style>
 
     <!-- TextBox -->
@@ -65,6 +68,20 @@
     <Style Selector="ListBox">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
+    <!-- ListBoxItem -->
+    <Style Selector="ListBoxItem">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Focusable" Value="False"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
     </Style>
 
 </Styles>

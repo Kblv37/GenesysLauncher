@@ -2,6 +2,9 @@
 [Bb]in/
 [Oo]bj/
 
+# Publish output
+publish/
+
 # NuGet
 *.nupkg
 *.snupkg
@@ -22,6 +25,10 @@
 .idea/
 *.swp
 *~
+*.DotSettings.user
+
+# Logs
+*.log
 
 # OS files
 Thumbs.db

@@ -39,7 +39,7 @@ public partial class SettingsWindow : Window
 
         var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Select Genesys SIP Phone folder",
+            Title = "Выберите папку Genesys SIP Phone",
             AllowMultiple = false
         });
 
@@ -62,11 +62,11 @@ public partial class SettingsWindow : Window
         {
             var dialog = new Window
             {
-                Title = "Error",
+                Title = "Ошибка",
                 Width = 360,
                 Height = 160,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Background = new SolidColorBrush(Color.Parse("#1E1E2E")),
+                Background = new SolidColorBrush(Color.Parse("#F8F9FA")),
                 Content = new StackPanel
                 {
                     Margin = new Thickness(20),
@@ -75,8 +75,8 @@ public partial class SettingsWindow : Window
                     {
                         new TextBlock
                         {
-                            Text = "Server address cannot be empty.",
-                            Foreground = new SolidColorBrush(Color.Parse("#CDD6F4")),
+                            Text = "Адрес сервера не может быть пустым.",
+                            Foreground = new SolidColorBrush(Color.Parse("#1A1D23")),
                             FontSize = 13
                         },
                         new Button
