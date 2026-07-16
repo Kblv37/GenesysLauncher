@@ -1,0 +1,115 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="GenesysLauncher.Avalonia.Views.MainWindow"
+        Title="Genesys Launcher"
+        Width="540" Height="600"
+        MinWidth="540" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E2E"
+        CanResize="True">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="24">
+
+        <!-- Title -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Genesys Launcher" FontSize="22" FontWeight="Bold"
+                       Foreground="#CDD6F4"/>
+            <TextBlock Text="Automatic Genesys SIP Phone launch" FontSize="12"
+                       Foreground="#6C7086" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Status Card -->
+        <Border Grid.Row="1" Background="#313244" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+
+                <!-- Server -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Server:" Foreground="#6C7086"
+                           FontSize="13" VerticalAlignment="Center" Width="130"/>
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Border x:Name="ServerDot" Width="8" Height="8" CornerRadius="4"
+                            Background="#F9E2AF" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ServerValue" Text="CHECKING" Foreground="#F9E2AF"
+                               FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Assigned RM -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Assigned RM:" Foreground="#6C7086"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                <TextBlock x:Name="AssignedRmValue" Grid.Row="1" Grid.Column="1" Text="--"
+                           Foreground="#6C7086" FontSize="13" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="0,8,0,0"/>
+
+                <!-- Current RM -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Current RM:" Foreground="#6C7086"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                <TextBlock x:Name="CurrentRmValue" Grid.Row="2" Grid.Column="1" Text="--"
+                           Foreground="#6C7086" FontSize="13" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="0,8,0,0"/>
+
+                <!-- Genesys Status -->
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Genesys:" Foreground="#6C7086"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Border x:Name="GenesysDot" Width="8" Height="8" CornerRadius="4"
+                            Background="#6C7086" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="GenesysValue" Text="--"
+                               Foreground="#6C7086" FontSize="13" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Path -->
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Path:" Foreground="#6C7086"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                <TextBlock x:Name="PathValue" Grid.Row="4" Grid.Column="1" Text="--"
+                           Foreground="#6C7086" FontSize="13" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="0,8,0,0"
+                           TextTrimming="CharacterEllipsis" MaxWidth="350"/>
+
+            </Grid>
+        </Border>
+
+        <!-- Operator Name -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,12">
+            <TextBlock Text="Operator name" FontSize="12" Foreground="#6C7086" Margin="0,0,0,6"/>
+            <TextBox x:Name="OperatorNameBox" Watermark="Enter operator name (optional)"
+                     FontSize="13" CornerRadius="8" Padding="10,8"
+                     Background="#313244" Foreground="#CDD6F4" BorderBrush="#45475A"/>
+        </StackPanel>
+
+        <!-- Buttons Row 1 -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+            <Button x:Name="LaunchButton" Grid.Column="0" Content="Launch Genesys"
+                    Classes="accent" HorizontalAlignment="Stretch" Height="40" Margin="0,0,8,0"/>
+            <Button x:Name="SettingsButton" Grid.Column="1" Content="Settings"
+                    Classes="secondary" Width="120" Height="40"/>
+        </Grid>
+
+        <!-- Buttons Row 2 -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,*" Margin="0,0,0,16">
+            <Button x:Name="StopButton" Grid.Column="0" Content="Stop Genesys"
+                    Classes="danger" HorizontalAlignment="Stretch" Height="40" Margin="0,0,8,0"
+                    IsEnabled="False"/>
+            <Button x:Name="RestartButton" Grid.Column="1" Content="Restart Genesys"
+                    Classes="secondary" HorizontalAlignment="Stretch" Height="40" Margin="8,0,0,0"
+                    IsEnabled="False"/>
+        </Grid>
+
+        <!-- Log Card -->
+        <Border Grid.Row="5" Background="#313244" CornerRadius="12" Padding="16">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Log" FontSize="13" FontWeight="Bold"
+                           Foreground="#CDD6F4" Margin="0,0,0,8"/>
+                <ListBox x:Name="LogBox" Background="Transparent" BorderThickness="0"
+                         Foreground="#A6ADC8" FontFamily="Consolas" FontSize="11"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="16" Margin="0,12,0,0">
+            <TextBlock x:Name="ComputerNameValue" Text="" FontSize="11" Foreground="#585B70"/>
+            <TextBlock x:Name="OperatorInfoValue" Text="" FontSize="11" Foreground="#585B70"/>
+        </StackPanel>
+
+    </Grid>
+</Window>
